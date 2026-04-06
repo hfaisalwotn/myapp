@@ -1,0 +1,68 @@
+@model List<DocumentationPage>
+@{
+    var isRtl = Context.Request.Cookies["lang"] == "ar";
+    var version = ViewData["Version"] as DocsPortal.Core.Models.DocumentVersion;
+    ViewData["Title"] = (isRtl ? "الصفحات — " : "Pages — ") + version?.Product.Name + " v" + version?.VersionNumber;
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-file-earmark-text me-2"></i>@(isRtl ? "الصفحات — " : "Pages — ")@version?.Product.Name v@(version?.VersionNumber)</h2>
+        <div>
+            <a href="/admin/Versions?productId=@version?.ProductId" class="btn btn-outline-secondary btn-sm me-2"><i class="bi bi-arrow-left"></i> @(isRtl ? "الإصدارات" : "Versions")</a>
+            <a href="/admin/CreatePage?versionId=@version?.Id" class="btn btn-primary btn-sm"><i class="bi bi-plus"></i> @(isRtl ? "صفحة جديدة" : "New Page")</a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>@(isRtl ? "الترتيب" : "Order")</th>
+                    <th>@(isRtl ? "العنوان" : "Title")</th>
+                    <th>@(isRtl ? "المعرّف" : "Slug")</th>
+                    <th>@(isRtl ? "الأب" : "Parent")</th>
+                    <th>@(isRtl ? "اللغة" : "Lang")</th>
+                    <th>@(isRtl ? "الحالة" : "Status")</th>
+                    <th>@(isRtl ? "التحديث" : "Updated")</th>
+                    <th>@(isRtl ? "إجراءات" : "Actions")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pg in Model.OrderBy(p => p.ParentPageId).ThenBy(p => p.SortOrder))
+                {
+                    <tr>
+                        <td>@pg.SortOrder</td>
+                        <td>
+                            @if (pg.ParentPageId != null) { <span class="text-muted ms-3">↳ </span> }
+                            <strong>@pg.Title</strong>
+                        </td>
+                        <td><code>@pg.Slug</code></td>
+                        <td>@(Model.FirstOrDefault(p => p.Id == pg.ParentPageId)?.Title ?? "—")</td>
+                        <td><span class="badge bg-light text-dark">@pg.Language</span></td>
+                        <td>
+                            @if (pg.IsPublished)
+                            {
+                                <span class="badge bg-success">@(isRtl ? "منشور" : "Published")</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning">@(isRtl ? "مسودة" : "Draft")</span>
+                            }
+                        </td>
+                        <td>@((pg.UpdatedAt ?? pg.CreatedAt).ToString("MMM dd"))</td>
+                        <td>
+                            <a href="/admin/EditPage/@pg.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="DeletePage" method="post" class="d-inline" onsubmit="return confirm('@(isRtl ? "حذف هذه الصفحة؟" : "Delete this page?")')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@pg.Id" />
+                                <input type="hidden" name="versionId" value="@version?.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

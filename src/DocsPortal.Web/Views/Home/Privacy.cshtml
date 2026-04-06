@@ -1,0 +1,7 @@
+﻿@{
+    var isRtl = Context.Request.Cookies["lang"] == "ar";
+    ViewData["Title"] = isRtl ? "سياسة الخصوصية" : "Privacy Policy";
+}
+<h1>@ViewData["Title"]</h1>
+
+<p>@(isRtl ? "استخدم هذه الصفحة لتفصيل سياسة الخصوصية الخاصة بموقعك." : "Use this page to detail your site's privacy policy.")</p>

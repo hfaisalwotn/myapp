@@ -1,0 +1,64 @@
+/* ============================================
+   DocsPortal — RTL (Arabic) Overrides
+   Applied when dir="rtl" is set on <html>
+   ============================================ */
+
+/* Font stack for Arabic */
+[dir="rtl"] body {
+  font-family: "Segoe UI", "Tahoma", "Arial", "Noto Sans Arabic", sans-serif;
+}
+
+/* Header search icon flip */
+[dir="rtl"] .header-search .search-icon {
+  left: auto;
+  right: 0.75rem;
+}
+[dir="rtl"] .header-search input {
+  padding: 0.4rem 2.25rem 0.4rem 0.75rem;
+}
+[dir="rtl"] .header-search .search-shortcut {
+  right: auto;
+  left: 0.5rem;
+}
+
+/* Sidebar on right side */
+[dir="rtl"] .docs-sidebar {
+  border-right: none;
+  border-left: 1px solid var(--dp-border);
+}
+
+/* Breadcrumb separator */
+[dir="rtl"] .breadcrumb-item + .breadcrumb-item::before {
+  content: "\00BB";
+  float: right;
+  padding-left: 0.5rem;
+  padding-right: 0;
+}
+
+/* Blockquote */
+[dir="rtl"] .article-content blockquote {
+  border-left: none;
+  border-right: 4px solid var(--dp-primary);
+  border-radius: var(--dp-radius) 0 0 var(--dp-radius);
+}
+
+/* Prev/Next flip */
+[dir="rtl"] .prev-next-nav .prev-link .nav-label::before {
+  content: "→ ";
+}
+[dir="rtl"] .prev-next-nav .next-link .nav-label::after {
+  content: " ←";
+}
+
+/* Mobile sidebar from right */
+@media (max-width: 991.98px) {
+  [dir="rtl"] .docs-sidebar {
+    left: auto;
+    right: 0;
+    transform: translateX(100%);
+  }
+  [dir="rtl"] .docs-sidebar.show {
+    transform: translateX(0);
+    box-shadow: -4px 0 12px rgba(0,0,0,.1);
+  }
+}

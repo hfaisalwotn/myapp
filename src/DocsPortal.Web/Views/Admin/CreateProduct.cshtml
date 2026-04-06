@@ -1,0 +1,57 @@
+@model Product
+@{
+    var isRtl = Context.Request.Cookies["lang"] == "ar";
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? (isRtl ? "تعديل المنتج" : "Edit Product") : (isRtl ? "إنشاء منتج" : "Create Product");
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h2>@(isEdit ? (isRtl ? "تعديل" : "Edit") : (isRtl ? "إنشاء" : "Create")) @(isRtl ? "المنتج" : "Product")</h2>
+
+            @if (ViewData["Error"] != null)
+            {
+                <div class="alert alert-danger">@ViewData["Error"]</div>
+            }
+
+            <form method="post" asp-action="@(isEdit ? "EditProduct" : "CreateProduct")">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label">@(isRtl ? "الاسم" : "Name") <span class="text-danger">*</span></label>
+                    <input type="text" name="Name" class="form-control" value="@Model.Name" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">@(isRtl ? "المعرّف" : "Slug")</label>
+                    <input type="text" name="Slug" class="form-control" value="@Model.Slug" placeholder="@(isRtl ? "يتم إنشاؤه تلقائياً من الاسم" : "auto-generated from name")" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">@(isRtl ? "الوصف" : "Description")</label>
+                    <textarea name="Description" class="form-control" rows="3">@Model.Description</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">@(isRtl ? "فئة أيقونة CSS" : "Icon CSS Class")</label>
+                    <input type="text" name="IconCssClass" class="form-control" value="@Model.IconCssClass"
+                           placeholder="@(isRtl ? "مثال: bi bi-people-fill" : "e.g. bi bi-people-fill")" />
+                    <div class="form-text">@(isRtl ? "استخدم أسماء فئات" : "Use") <a href="https://icons.getbootstrap.com/" target="_blank">Bootstrap Icons</a> @(isRtl ? "" : "class names.")</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">@(isRtl ? "الترتيب" : "Sort Order")</label>
+                    <input type="number" name="SortOrder" class="form-control" value="@Model.SortOrder" />
+                </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" name="IsActive" value="true" class="form-check-input"
+                           @(Model.IsActive ? "checked" : "") />
+                    <label class="form-check-label">@(isRtl ? "نشط" : "Active")</label>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @(isRtl ? "حفظ" : "Save")</button>
+                    <a href="/admin/Products" class="btn btn-outline-secondary">@(isRtl ? "إلغاء" : "Cancel")</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,75 @@
+﻿@model HomeViewModel
+@{
+    var isRtl = Context.Request.Cookies["lang"] == "ar";
+    ViewData["Title"] = "WoDocs";
+}
+
+<div class="docs-home">
+    <!-- Hero Section -->
+    <section class="docs-hero text-center py-5">
+        <div class="container">
+            <h1 class="display-5 fw-bold mb-3">
+                <i class="bi bi-book-half me-2"></i>WoDocs
+            </h1>
+            <p class="lead text-muted mb-4">
+                @(isRtl ? "تصفح توثيق جميع أنظمة الشركة. اعثر على الأدلة والمراجع والشروحات." : "Browse documentation for all our company systems. Find guides, API references, and tutorials.")
+            </p>
+            <!-- Mobile Search -->
+            <div class="row justify-content-center d-md-none mb-4">
+                <div class="col-10">
+                    <form action="/Search" method="get">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control" name="q" placeholder="@(isRtl ? "بحث في التوثيق..." : "Search documentation...")" />
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Cards Grid -->
+    <section class="docs-products py-4">
+        <div class="container">
+            <div class="row g-4">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <a href="/docs/@product.Slug" class="text-decoration-none">
+                            <div class="card docs-product-card h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="docs-product-icon me-3">
+                                            <i class="@(product.IconCssClass ?? "bi bi-file-earmark-text") fs-2"></i>
+                                        </div>
+                                        <h5 class="card-title mb-0">@product.Name</h5>
+                                    </div>
+                                    <p class="card-text text-muted">
+                                        @(product.Description ?? (isRtl ? "عرض توثيق " + product.Name : "View documentation for " + product.Name))
+                                    </p>
+                                    <div class="mt-auto">
+                                        <span class="docs-card-link">
+                                            @(isRtl ? "عرض التوثيق" : "View Docs") <i class="bi bi-arrow-@(isRtl ? "left" : "right")"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+
+                @if (!Model.Products.Any())
+                {
+                    <div class="col-12 text-center py-5">
+                        <i class="bi bi-inbox fs-1 text-muted"></i>
+                        <p class="text-muted mt-3">@(isRtl ? "لا يوجد توثيق متاح بعد." : "No documentation available yet.")</p>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a href="/admin" class="btn btn-primary">@(isRtl ? "الذهاب إلى لوحة الإدارة" : "Go to Admin Panel")</a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+</div>

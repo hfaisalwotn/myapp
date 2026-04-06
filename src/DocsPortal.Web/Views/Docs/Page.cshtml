@@ -1,0 +1,67 @@
+@model DocumentPageViewModel
+@{    var isRtl = Context.Request.Cookies["lang"] == "ar";    ViewData["Title"] = Model.Page.Title + " — " + Model.Product.Name;
+}
+
+<div class="docs-layout docs-layout-3col">
+    <!-- Left Sidebar -->
+    @{
+        ViewData["ProductSlug"] = Model.Product.Slug;
+        ViewData["VersionSlug"] = Model.Version.Slug;
+        ViewData["CurrentPageSlug"] = Model.Page.Slug;
+        ViewData["AllVersions"] = Model.AllVersions;
+        ViewData["CurrentVersion"] = Model.Version;
+    }
+    @await Html.PartialAsync("_Sidebar", Model.SidebarPages)
+
+    <!-- Main Content -->
+    <main class="docs-content">
+        <div class="docs-content-inner">
+            <!-- Breadcrumbs -->
+            @await Html.PartialAsync("_Breadcrumbs", Model.Breadcrumbs)
+
+            <!-- Rendered Markdown Content -->
+            <article class="docs-article" lang="@Model.Page.Language" dir="@(Model.Page.Language == "ar" ? "rtl" : "ltr")">
+                @Html.Raw(Model.RenderedHtml)
+            </article>
+
+            <!-- Last Updated -->
+            <div class="docs-meta text-muted small mt-4 pt-3 border-top">
+                <i class="bi bi-clock"></i>
+                @(isRtl ? "\u0622\u062e\u0631 \u062a\u062d\u062f\u064a\u062b:" : "Last updated:") @((Model.Page.UpdatedAt ?? Model.Page.CreatedAt).ToString("MMMM dd, yyyy"))
+            </div>
+
+            <!-- Prev / Next Navigation -->
+            <nav class="docs-prev-next mt-4" aria-label="Page navigation">
+                <div class="row">
+                    <div class="col-6">
+                        @if (Model.PreviousPage != null)
+                        {
+                            <a href="/docs/@Model.Product.Slug/@Model.Version.Slug/@Model.PreviousPage.Slug"
+                               class="docs-prev-next-link docs-prev">
+                                <small class="text-muted d-block"><i class="bi bi-arrow-left"></i> @(isRtl ? "\u0627\u0644\u0633\u0627\u0628\u0642" : "Previous")</small>
+                                <span>@Model.PreviousPage.Title</span>
+                            </a>
+                        }
+                    </div>
+                    <div class="col-6 text-end">
+                        @if (Model.NextPage != null)
+                        {
+                            <a href="/docs/@Model.Product.Slug/@Model.Version.Slug/@Model.NextPage.Slug"
+                               class="docs-prev-next-link docs-next">
+                                <small class="text-muted d-block">@(isRtl ? "\u0627\u0644\u062a\u0627\u0644\u064a" : "Next") <i class="bi bi-arrow-right"></i></small>
+                                <span>@Model.NextPage.Title</span>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </main>
+
+    <!-- Right TOC -->
+    @await Html.PartialAsync("_TableOfContents", Model.TableOfContents)
+</div>
+
+@section Scripts {
+    <script src="~/js/toc-scrollspy.js" asp-append-version="true"></script>
+}

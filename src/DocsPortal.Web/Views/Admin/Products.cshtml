@@ -1,0 +1,60 @@
+@model List<Product>
+@{
+    var isRtl = Context.Request.Cookies["lang"] == "ar";
+    ViewData["Title"] = isRtl ? "إدارة المنتجات" : "Manage Products";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-box me-2"></i>@(isRtl ? "المنتجات" : "Products")</h2>
+        <div>
+            <a href="/admin" class="btn btn-outline-secondary btn-sm me-2"><i class="bi bi-arrow-left"></i> @(isRtl ? "لوحة التحكم" : "Dashboard")</a>
+            <a href="/admin/CreateProduct" class="btn btn-primary btn-sm"><i class="bi bi-plus"></i> @(isRtl ? "منتج جديد" : "New Product")</a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>@(isRtl ? "أيقونة" : "Icon")</th>
+                    <th>@(isRtl ? "الاسم" : "Name")</th>
+                    <th>@(isRtl ? "المعرّف" : "Slug")</th>
+                    <th>@(isRtl ? "الترتيب" : "Sort Order")</th>
+                    <th>@(isRtl ? "الحالة" : "Status")</th>
+                    <th>@(isRtl ? "إجراءات" : "Actions")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in Model)
+                {
+                    <tr>
+                        <td><i class="@(product.IconCssClass ?? "bi bi-file-earmark-text") fs-5"></i></td>
+                        <td><strong>@product.Name</strong></td>
+                        <td><code>@product.Slug</code></td>
+                        <td>@product.SortOrder</td>
+                        <td>
+                            @if (product.IsActive)
+                            {
+                                <span class="badge bg-success">@(isRtl ? "نشط" : "Active")</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">@(isRtl ? "غير نشط" : "Inactive")</span>
+                            }
+                        </td>
+                        <td>
+                            <a href="/admin/Versions?productId=@product.Id" class="btn btn-sm btn-outline-info"><i class="bi bi-tags"></i> @(isRtl ? "الإصدارات" : "Versions")</a>
+                            <a href="/admin/EditProduct/@product.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="DeleteProduct" method="post" class="d-inline" onsubmit="return confirm('@(isRtl ? "حذف هذا المنتج وجميع إصداراته وصفحاته؟" : "Delete this product and all its versions/pages?")')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@product.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

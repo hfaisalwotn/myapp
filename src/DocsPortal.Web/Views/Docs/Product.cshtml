@@ -1,0 +1,83 @@
+@model ProductLandingViewModel
+@{
+    var isRtl = Context.Request.Cookies["lang"] == "ar";
+    ViewData["Title"] = Model.Product.Name + (isRtl ? " - التوثيق" : " Documentation");
+}
+
+<div class="docs-layout">
+    @if (Model.Version != null)
+    {
+        <!-- Left Sidebar -->
+        ViewData["ProductSlug"] = Model.Product.Slug;
+        ViewData["VersionSlug"] = Model.Version.Slug;
+        ViewData["CurrentPageSlug"] = "";
+        ViewData["AllVersions"] = Model.AllVersions;
+        ViewData["CurrentVersion"] = Model.Version;
+        @await Html.PartialAsync("_Sidebar", Model.RootPages)
+    }
+
+    <!-- Main Content -->
+    <main class="docs-content">
+        <div class="docs-content-inner">
+            <!-- Breadcrumbs -->
+            <nav aria-label="breadcrumb" class="docs-breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/">@(isRtl ? "الرئيسية" : "Home")</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@Model.Product.Name</li>
+                </ol>
+            </nav>
+
+            <h1 class="mb-3">
+                <i class="@(Model.Product.IconCssClass ?? "bi bi-file-earmark-text") me-2"></i>
+                @Model.Product.Name
+            </h1>
+            <p class="lead text-muted">@Model.Product.Description</p>
+
+            @if (Model.Version != null)
+            {
+                <p class="text-muted mb-4">
+                    <i class="bi bi-tag"></i> @(isRtl ? "الإصدار" : "Version") @Model.Version.VersionNumber
+                    @if (Model.Version.IsLatest) { <span class="badge bg-success">@(isRtl ? "الأحدث" : "Latest")</span> }
+                </p>
+
+                <!-- Section Cards -->
+                <div class="row g-3">
+                    @foreach (var pg in Model.RootPages)
+                    {
+                        <div class="col-md-6">
+                            <a href="/docs/@Model.Product.Slug/@Model.Version.Slug/@pg.Slug" class="text-decoration-none">
+                                <div class="card docs-section-card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <i class="bi bi-file-earmark-text me-2"></i>@pg.Title
+                                        </h5>
+                                        <p class="card-text text-muted small">
+                                            @if (pg.ChildPages?.Any() == true)
+                                            {
+                                                @($"{pg.ChildPages.Count} {(isRtl ? "صفحات فرعية" : "sub-pages")}")
+                                            }
+                                            else
+                                            {
+                                                @(isRtl ? "انقر للقراءة" : "Click to read")
+                                            }
+                                        </p>
+                                        <span class="docs-card-link small">
+                                            @(isRtl ? "اقرأ" : "Read") <i class="bi bi-arrow-@(isRtl ? "left" : "right")"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mt-4">
+                    <i class="bi bi-info-circle me-2"></i>
+                    @(isRtl ? "لا توجد إصدارات متاحة لهذا المنتج بعد. يرجى إنشاء إصدار من لوحة الإدارة." : "No versions available for this product yet. Please create a version from the admin panel.")
+                </div>
+            }
+        </div>
+    </main>
+</div>

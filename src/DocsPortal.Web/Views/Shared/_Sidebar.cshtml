@@ -1,0 +1,76 @@
+@using DocsPortal.Core.Models
+@model List<DocumentationPage>
+
+@{
+    var isRtl = Context.Request.Cookies["lang"] == "ar";
+    var productSlug = ViewData["ProductSlug"] as string ?? "";
+    var versionSlug = ViewData["VersionSlug"] as string ?? "";
+    var currentPageSlug = ViewData["CurrentPageSlug"] as string ?? "";
+    var allVersions = ViewData["AllVersions"] as List<DocsPortal.Core.Models.DocumentVersion> ?? new();
+    var currentVersion = ViewData["CurrentVersion"] as DocsPortal.Core.Models.DocumentVersion;
+}
+
+<aside class="docs-sidebar" id="docsSidebar">
+    <div class="docs-sidebar-inner">
+        <!-- Version Selector -->
+        @if (allVersions.Any())
+        {
+            <div class="docs-version-selector mb-3">
+                <select class="form-select form-select-sm" onchange="switchVersion(this.value)">
+                    @foreach (var v in allVersions)
+                    {
+                        <option value="@v.Slug" selected="@(v.Id == currentVersion?.Id)">
+                            v@(v.VersionNumber) @(v.IsLatest ? (isRtl ? "(الأحدث)" : "(latest)") : "") @(v.IsDeprecated ? (isRtl ? "(مهمل)" : "(deprecated)") : "")
+                        </option>
+                    }
+                </select>
+            </div>
+        }
+
+        <!-- Navigation Tree -->
+        <nav class="docs-nav">
+            @foreach (var rootPage in Model)
+            {
+                var isActive = rootPage.Slug == currentPageSlug;
+                var hasChildren = rootPage.ChildPages?.Any() == true;
+                var isExpanded = isActive || (rootPage.ChildPages?.Any(c => c.Slug == currentPageSlug) == true);
+
+                <div class="docs-nav-section">
+                    <div class="docs-nav-item @(isActive ? "active" : "")">
+                        @if (hasChildren)
+                        {
+                            <button class="docs-nav-toggle @(isExpanded ? "expanded" : "")"
+                                    onclick="toggleSection(this)" aria-expanded="@(isExpanded ? "true" : "false")">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        }
+                        <a href="/docs/@productSlug/@versionSlug/@rootPage.Slug" class="docs-nav-link">
+                            @rootPage.Title
+                        </a>
+                    </div>
+
+                    @if (hasChildren)
+                    {
+                        <div class="docs-nav-children @(isExpanded ? "show" : "")">
+                            @foreach (var child in rootPage.ChildPages!.OrderBy(c => c.SortOrder))
+                            {
+                                var isChildActive = child.Slug == currentPageSlug;
+                                <div class="docs-nav-item docs-nav-child @(isChildActive ? "active" : "")">
+                                    <a href="/docs/@productSlug/@versionSlug/@child.Slug" class="docs-nav-link">
+                                        @child.Title
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </nav>
+    </div>
+</aside>
+
+<script>
+    function switchVersion(slug) {
+        window.location.href = '/docs/@productSlug/' + slug;
+    }
+</script>

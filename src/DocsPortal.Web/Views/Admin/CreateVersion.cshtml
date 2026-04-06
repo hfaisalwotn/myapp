@@ -1,0 +1,41 @@
+@model AdminVersionEditViewModel
+@{
+    var isRtl = Context.Request.Cookies["lang"] == "ar";
+    ViewData["Title"] = (isRtl ? "إنشاء إصدار — " : "Create Version — ") + Model.ProductName;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <h2>@(isRtl ? "إنشاء إصدار — " : "Create Version — ")@Model.ProductName</h2>
+
+            @if (ViewData["Error"] != null)
+            {
+                <div class="alert alert-danger">@ViewData["Error"]</div>
+            }
+
+            <form method="post" asp-action="CreateVersion">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ProductId" value="@Model.ProductId" />
+
+                <div class="mb-3">
+                    <label class="form-label">@(isRtl ? "رقم الإصدار" : "Version Number") <span class="text-danger">*</span></label>
+                    <input type="text" name="VersionNumber" class="form-control" placeholder="@(isRtl ? "مثال: 1.0 أو 2.1" : "e.g. 1.0, 2.1")" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">@(isRtl ? "المعرّف" : "Slug")</label>
+                    <input type="text" name="Slug" class="form-control" placeholder="@(isRtl ? "مثال: v1-0 (يتم إنشاؤه تلقائياً)" : "e.g. v1-0 (auto-generated)")" />
+                </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" name="IsLatest" value="true" class="form-check-input" />
+                    <label class="form-check-label">@(isRtl ? "تعيين كأحدث إصدار" : "Mark as Latest")</label>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @(isRtl ? "إنشاء" : "Create")</button>
+                    <a href="/admin/Versions?productId=@Model.ProductId" class="btn btn-outline-secondary">@(isRtl ? "إلغاء" : "Cancel")</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

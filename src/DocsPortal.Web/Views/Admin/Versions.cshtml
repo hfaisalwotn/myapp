@@ -1,0 +1,53 @@
+@model List<DocsPortal.Core.Models.DocumentVersion>
+@{
+    var isRtl = Context.Request.Cookies["lang"] == "ar";
+    var product = ViewData["Product"] as Product;
+    ViewData["Title"] = (isRtl ? "الإصدارات — " : "Versions — ") + product?.Name;
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-tags me-2"></i>@(isRtl ? "الإصدارات — " : "Versions — ")@product?.Name</h2>
+        <div>
+            <a href="/admin/Products" class="btn btn-outline-secondary btn-sm me-2"><i class="bi bi-arrow-left"></i> @(isRtl ? "المنتجات" : "Products")</a>
+            <a href="/admin/CreateVersion?productId=@product?.Id" class="btn btn-primary btn-sm"><i class="bi bi-plus"></i> @(isRtl ? "إصدار جديد" : "New Version")</a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>@(isRtl ? "الإصدار" : "Version")</th>
+                    <th>@(isRtl ? "المعرّف" : "Slug")</th>
+                    <th>@(isRtl ? "الحالة" : "Status")</th>
+                    <th>@(isRtl ? "تاريخ الإصدار" : "Release Date")</th>
+                    <th>@(isRtl ? "إجراءات" : "Actions")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    <tr>
+                        <td><strong>v@(v.VersionNumber)</strong></td>
+                        <td><code>@v.Slug</code></td>
+                        <td>
+                            @if (v.IsLatest) { <span class="badge bg-success">@(isRtl ? "الأحدث" : "Latest")</span> }
+                            @if (v.IsDeprecated) { <span class="badge bg-warning">@(isRtl ? "مهمل" : "Deprecated")</span> }
+                        </td>
+                        <td>@(v.ReleaseDate?.ToString("yyyy-MM-dd") ?? "—")</td>
+                        <td>
+                            <a href="/admin/Pages?versionId=@v.Id" class="btn btn-sm btn-outline-info"><i class="bi bi-file-earmark-text"></i> @(isRtl ? "الصفحات" : "Pages")</a>
+                            <form asp-action="DeleteVersion" method="post" class="d-inline" onsubmit="return confirm('@(isRtl ? "حذف هذا الإصدار وجميع صفحاته؟" : "Delete this version and all its pages?")')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@v.Id" />
+                                <input type="hidden" name="productId" value="@product?.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

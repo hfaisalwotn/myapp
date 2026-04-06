@@ -1,0 +1,203 @@
+@model AdminPageEditViewModel
+@{
+    var isRtl = Context.Request.Cookies["lang"] == "ar";
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? (isRtl ? "تعديل الصفحة" : "Edit Page") : (isRtl ? "إنشاء صفحة" : "Create Page");
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-pencil-square me-2"></i>@(isEdit ? (isRtl ? "تعديل الصفحة" : "Edit Page") : (isRtl ? "إنشاء صفحة" : "Create Page"))</h2>
+        <a href="/admin/Pages?versionId=@Model.VersionId" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> @(isRtl ? "العودة للصفحات" : "Back to Pages")</a>
+    </div>
+
+    @if (ViewData["Error"] != null)
+    {
+        <div class="alert alert-danger">@ViewData["Error"]</div>
+    }
+
+    <form method="post" asp-action="SavePage">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Id" value="@Model.Id" />
+        <input type="hidden" name="VersionId" value="@Model.VersionId" />
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label">@(isRtl ? "العنوان" : "Title") <span class="text-danger">*</span></label>
+                <input type="text" name="Title" class="form-control" value="@Model.Title" required />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">@(isRtl ? "المعرّف" : "Slug")</label>
+                <input type="text" name="Slug" class="form-control" value="@Model.Slug" placeholder="@(isRtl ? "يتم إنشاؤه تلقائياً" : "auto-generated")" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">@(isRtl ? "الترتيب" : "Sort Order")</label>
+                <input type="number" name="SortOrder" class="form-control" value="@Model.SortOrder" />
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label class="form-label">@(isRtl ? "الصفحة الأب" : "Parent Page")</label>
+                <select name="ParentPageId" class="form-select">
+                    <option value="">@(isRtl ? "— بدون (صفحة رئيسية) —" : "— None (Root Page) —")</option>
+                    @foreach (var p in Model.AvailableParentPages)
+                    {
+                        <option value="@p.Id" selected="@(p.Id == Model.ParentPageId)">@p.Title</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">@(isRtl ? "اللغة" : "Language")</label>
+                <select name="Language" class="form-select">
+                    <option value="en" selected="@(Model.Language == "en")">English</option>
+                    <option value="ar" selected="@(Model.Language == "ar")">العربية (Arabic)</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <div class="form-check">
+                    <input type="checkbox" name="IsPublished" value="true" class="form-check-input"
+                           @(Model.IsPublished ? "checked" : "") />
+                    <label class="form-check-label">@(isRtl ? "منشور" : "Published")</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Markdown Editor + Live Preview -->
+        <div class="row g-3 mb-3">
+            <div class="col-lg-6">
+                <label class="form-label">
+                    <i class="bi bi-markdown me-1"></i>@(isRtl ? "محتوى Markdown" : "Markdown Content")
+                    <span class="text-muted small ms-2">@(isRtl ? "محرر Monaco" : "Monaco Editor")</span>
+                </label>
+                <!-- Hidden field to submit the content -->
+                <input type="hidden" name="MarkdownContent" id="markdownHidden" value="@Model.MarkdownContent" />
+                <div id="monacoEditor" class="border rounded" style="height: 600px; min-height: 400px;"></div>
+                <div class="d-flex gap-2 mt-1">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="editorInstance.trigger('keyboard','editor.action.formatDocument')" title="@(isRtl ? "تنسيق" : "Format")">
+                        <i class="bi bi-code-slash"></i> @(isRtl ? "تنسيق" : "Format")
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleWordWrap()" title="@(isRtl ? "التفاف النص" : "Toggle Word Wrap")">
+                        <i class="bi bi-text-wrap"></i> @(isRtl ? "التفاف" : "Word Wrap")
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleMinimap()" title="@(isRtl ? "الخريطة المصغّرة" : "Toggle Minimap")">
+                        <i class="bi bi-layout-sidebar-inset-reverse"></i> @(isRtl ? "خريطة" : "Minimap")
+                    </button>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <label class="form-label"><i class="bi bi-eye me-1"></i>@(isRtl ? "معاينة مباشرة" : "Live Preview")</label>
+                <div id="previewPane" class="docs-preview-pane article-content border rounded p-3" style="height: 600px; min-height: 400px; overflow-y: auto;">
+                    <span class="text-muted">@(isRtl ? "ابدأ الكتابة لرؤية المعاينة..." : "Start typing to see preview...")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check-lg"></i> @(isRtl ? "حفظ الصفحة" : "Save Page")</button>
+            <a href="/admin/Pages?versionId=@Model.VersionId" class="btn btn-outline-secondary btn-lg">@(isRtl ? "إلغاء" : "Cancel")</a>
+            @if (isEdit && !string.IsNullOrWhiteSpace(Model.ProductSlug) && !string.IsNullOrWhiteSpace(Model.VersionSlug))
+            {
+                <a href="/docs/@Model.ProductSlug/@Model.VersionSlug/@Model.Slug" target="_blank" class="btn btn-outline-info btn-lg">
+                    <i class="bi bi-box-arrow-up-right"></i> @(isRtl ? "عرض الصفحة" : "View Page")
+                </a>
+            }
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <!-- Monaco Editor Loader -->
+    <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+    <script>
+        var editorInstance = null;
+        var wordWrapOn = true;
+        var minimapOn = false;
+
+        require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs' } });
+
+        require(['vs/editor/editor.main'], function () {
+            // Detect current theme
+            var isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+
+            editorInstance = monaco.editor.create(document.getElementById('monacoEditor'), {
+                value: document.getElementById('markdownHidden').value || '',
+                language: 'markdown',
+                theme: isDark ? 'vs-dark' : 'vs',
+                automaticLayout: true,
+                wordWrap: 'on',
+                minimap: { enabled: false },
+                fontSize: 14,
+                lineNumbers: 'on',
+                scrollBeyondLastLine: false,
+                renderWhitespace: 'selection',
+                tabSize: 2,
+                insertSpaces: true,
+                bracketPairColorization: { enabled: true },
+                suggest: { showWords: false },
+                quickSuggestions: false,
+                padding: { top: 8, bottom: 8 }
+            });
+
+            // Sync editor content to hidden field on change
+            editorInstance.onDidChangeModelContent(function () {
+                document.getElementById('markdownHidden').value = editorInstance.getValue();
+                clearTimeout(previewTimeout);
+                previewTimeout = setTimeout(updatePreview, 400);
+            });
+
+            // Sync on form submit
+            var form = document.querySelector('form');
+            form.addEventListener('submit', function () {
+                document.getElementById('markdownHidden').value = editorInstance.getValue();
+            });
+
+            // Watch for theme changes
+            var observer = new MutationObserver(function () {
+                var dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+                monaco.editor.setTheme(dark ? 'vs-dark' : 'vs');
+            });
+            observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
+
+            // Initial preview
+            if (editorInstance.getValue().trim()) updatePreview();
+        });
+
+        // Toolbar actions
+        function toggleWordWrap() {
+            wordWrapOn = !wordWrapOn;
+            editorInstance.updateOptions({ wordWrap: wordWrapOn ? 'on' : 'off' });
+        }
+
+        function toggleMinimap() {
+            minimapOn = !minimapOn;
+            editorInstance.updateOptions({ minimap: { enabled: minimapOn } });
+        }
+
+        // Live preview with debounce
+        var preview = document.getElementById('previewPane');
+        var previewTimeout = null;
+
+        function updatePreview() {
+            var markdown = editorInstance ? editorInstance.getValue() : '';
+            if (!markdown.trim()) {
+                preview.innerHTML = '<span class="text-muted">@(isRtl ? "ابدأ الكتابة لرؤية المعاينة..." : "Start typing to see preview...")</span>';
+                return;
+            }
+
+            fetch('/admin/preview', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(markdown)
+            })
+            .then(function (r) { return r.text(); })
+            .then(function (html) {
+                preview.innerHTML = html;
+                if (typeof Prism !== 'undefined') Prism.highlightAllUnder(preview);
+            })
+            .catch(function () {
+                preview.innerHTML = '<span class="text-danger">@(isRtl ? "فشلت المعاينة." : "Preview failed.")</span>';
+            });
+        }
+    </script>
+}

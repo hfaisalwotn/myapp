@@ -1,0 +1,7 @@
+@model Product
+@{
+    ViewData["Title"] = "Edit Product — " + Model.Name;
+}
+
+<!-- Reuse the same form as CreateProduct -->
+@{ await Html.RenderPartialAsync("CreateProduct", Model); }

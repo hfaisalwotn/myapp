@@ -1,0 +1,22 @@
+@using DocsPortal.Core.Interfaces
+@model List<TocEntry>
+
+@if (Model.Any())
+{
+    var isRtl = Context.Request.Cookies["lang"] == "ar";
+    <aside class="docs-toc d-none d-xl-block" id="docsToc">
+        <div class="docs-toc-inner">
+            <h6 class="docs-toc-title">@(isRtl ? "في هذه الصفحة" : "On this page")</h6>
+            <nav>
+                <ul class="docs-toc-list">
+                    @foreach (var entry in Model)
+                    {
+                        <li class="docs-toc-item @(entry.Level == 3 ? "docs-toc-sub" : "")">
+                            <a href="#@entry.Id" class="docs-toc-link">@entry.Text</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        </div>
+    </aside>
+}

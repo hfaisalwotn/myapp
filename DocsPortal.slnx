@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DocsPortal.Core/DocsPortal.Core.csproj" />
+    <Project Path="src/DocsPortal.Data/DocsPortal.Data.csproj" />
+    <Project Path="src/DocsPortal.Services/DocsPortal.Services.csproj" />
+    <Project Path="src/DocsPortal.Web/DocsPortal.Web.csproj" />
+  </Folder>
+</Solution>

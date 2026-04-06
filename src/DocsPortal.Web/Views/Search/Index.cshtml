@@ -1,0 +1,55 @@
+@model SearchResultsViewModel
+@{
+    var isRtl = Context.Request.Cookies["lang"] == "ar";
+    ViewData["Title"] = isRtl ? "\u0646\u062a\u0627\u0626\u062c \u0627\u0644\u0628\u062d\u062b" : "Search Results";
+}
+
+<div class="container py-4">
+    <h1 class="mb-4"><i class="bi bi-search me-2"></i>@(isRtl ? "\u0646\u062a\u0627\u0626\u062c \u0627\u0644\u0628\u062d\u062b" : "Search Results")</h1>
+
+    <form action="/Search" method="get" class="mb-4">
+        <div class="input-group input-group-lg" style="max-width: 600px;">
+            <input type="text" class="form-control" name="q" value="@Model.Query" placeholder="@(isRtl ? "\u0628\u062d\u062b \u0641\u064a \u0627\u0644\u062a\u0648\u062b\u064a\u0642..." : "Search documentation...")" />
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> @(isRtl ? "\u0628\u062d\u062b" : "Search")</button>
+        </div>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Query))
+    {
+        <p class="text-muted mb-4">
+            @(isRtl ? "\u062a\u0645 \u0627\u0644\u0639\u062b\u0648\u0631 \u0639\u0644\u0649" : "Found") <strong>@Model.Results.Count</strong> @(isRtl ? "\u0646\u062a\u064a\u062c\u0629 \u0644\u0640" : "result(s) for") \u0022<strong>@Model.Query</strong>\u0022
+        </p>
+
+        @if (Model.Results.Any())
+        {
+            <div class="list-group">
+                @foreach (var item in Model.Results)
+                {
+                    <a href="@item.Url" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">
+                                    <i class="bi bi-file-earmark-text me-1"></i>@item.Page.Title
+                                </h6>
+                                <p class="mb-1 text-muted small">@item.Snippet</p>
+                                <small class="text-muted">
+                                    <i class="bi bi-folder2 me-1"></i>@item.Page.Version.Product.Name
+                                    <span class="mx-1">·</span>
+                                    v@(item.Page.Version.VersionNumber)
+                                </small>
+                            </div>
+                            <i class="bi bi-chevron-right text-muted"></i>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-search fs-1 text-muted"></i>
+                <p class="text-muted mt-3">@(isRtl ? "\u0644\u0645 \u064a\u062a\u0645 \u0627\u0644\u0639\u062b\u0648\u0631 \u0639\u0644\u0649 \u0646\u062a\u0627\u0626\u062c. \u062c\u0631\u0651\u0628 \u0643\u0644\u0645\u0627\u062a \u0645\u062e\u062a\u0644\u0641\u0629." : "No results found. Try different keywords.")</p>
+            </div>
+        }
+    }
+</div>

@@ -1,0 +1,109 @@
+@model AdminDashboardViewModel
+@{
+    var isRtl = Context.Request.Cookies["lang"] == "ar";
+    ViewData["Title"] = isRtl ? "لوحة الإدارة" : "Admin Dashboard";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-speedometer2 me-2"></i>@(isRtl ? "لوحة الإدارة" : "Admin Dashboard")</h2>
+        <a href="/" class="btn btn-outline-secondary btn-sm"><i class="bi bi-house"></i> @(isRtl ? "العودة للموقع" : "Back to Site")</a>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-primary">
+                <div class="card-body text-center">
+                    <i class="bi bi-box fs-1 text-primary"></i>
+                    <h3 class="mt-2">@Model.ProductCount</h3>
+                    <span class="text-muted">@(isRtl ? "المنتجات" : "Products")</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <i class="bi bi-file-earmark-text fs-1 text-success"></i>
+                    <h3 class="mt-2">@Model.TotalPages</h3>
+                    <span class="text-muted">@(isRtl ? "إجمالي الصفحات" : "Total Pages")</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-info">
+                <div class="card-body text-center">
+                    <i class="bi bi-clock-history fs-1 text-info"></i>
+                    <h3 class="mt-2">@Model.RecentPages.Count</h3>
+                    <span class="text-muted">@(isRtl ? "المحدّثة مؤخراً" : "Recently Updated")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Products List -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-box me-2"></i>@(isRtl ? "المنتجات" : "Products")</h5>
+                    <a href="/admin/CreateProduct" class="btn btn-sm btn-primary"><i class="bi bi-plus"></i> @(isRtl ? "جديد" : "New")</a>
+                </div>
+                <div class="list-group list-group-flush">
+                    @foreach (var product in Model.Products)
+                    {
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="@(product.IconCssClass ?? "bi bi-file-earmark-text") me-2"></i>
+                                <strong>@product.Name</strong>
+                                @if (!product.IsActive) { <span class="badge bg-secondary">@(isRtl ? "غير نشط" : "Inactive")</span> }
+                            </div>
+                            <div>
+                                <a href="/admin/Versions?productId=@product.Id" class="btn btn-sm btn-outline-info" title="@(isRtl ? "الإصدارات" : "Versions")">
+                                    <i class="bi bi-tags"></i>
+                                </a>
+                                <a href="/admin/EditProduct/@product.Id" class="btn btn-sm btn-outline-warning" title="@(isRtl ? "تعديل" : "Edit")">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </div>
+                        </div>
+                    }
+                    @if (!Model.Products.Any())
+                    {
+                        <div class="list-group-item text-center text-muted py-4">
+                            @(isRtl ? "لا توجد منتجات بعد. اضغط \"جديد\" لإنشاء واحد." : "No products yet. Click \"New\" to create one.")
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Pages -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>@(isRtl ? "الصفحات المحدّثة مؤخراً" : "Recently Updated Pages")</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    @foreach (var pg in Model.RecentPages)
+                    {
+                        <a href="/admin/EditPage/@pg.Id" class="list-group-item list-group-item-action">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <strong>@pg.Title</strong>
+                                    <br />
+                                    <small class="text-muted">
+                                        @pg.Version.Product.Name · v@(pg.Version.VersionNumber)
+                                    </small>
+                                </div>
+                                <small class="text-muted">
+                                    @((pg.UpdatedAt ?? pg.CreatedAt).ToString("MMM dd"))
+                                </small>
+                            </div>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
